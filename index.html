@@ -1,1 +1,476 @@
-<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='robots' content='noindex'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Briefing matinal</title></head><body style='background:#0d0f14;color:#e6e8ec;font-family:sans-serif;padding:40px'><p>El primer briefing aparecerá aquí tras el próximo envío.</p></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Briefing matinal · martes, 15 de diciembre</title>
+<style>
+  :root {
+    --bg: #0d0f14; --surface: #16181d; --surface-2: #1c1f26; --line: #262a33;
+    --text: #e6e8ec; --muted: #9aa3b2; --strong: #ffffff;
+    --accent: #6aabf1; --series: #338ced;
+    --up: #34d399; --down: #f87171; --neutral: #c3c9d4;
+    --radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-size: 15.5px; line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 60px; }
+
+  header.top { padding: 28px 0 8px; }
+  .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 30px; line-height: 1.15; margin: 6px 0 0; color: var(--strong); letter-spacing: -.02em; }
+
+  .tldr { background: linear-gradient(135deg, #17263d, var(--surface-2)); border: 1px solid #23395c;
+          border-radius: var(--radius); padding: 16px 18px; margin: 20px 0 8px; }
+  .tldr h2 { margin: 0 0 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .tldr ul { margin: 0; padding-left: 18px; }
+  .tldr li { margin: 6px 0; }
+  .tldr li::marker { color: var(--accent); }
+
+  nav.tabs { position: sticky; top: 0; z-index: 5; background: rgba(13,15,20,.88); backdrop-filter: blur(10px);
+             -webkit-backdrop-filter: blur(10px); margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line);
+             display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs button { flex: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: transparent;
+                    border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+  nav.tabs button[aria-selected="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .js .panel[hidden] { display: none; }
+
+  details.section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 16px 0; }
+  details.section > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: center;
+                              justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+                              text-transform: uppercase; color: var(--muted); user-select: none; }
+  details.section > summary::-webkit-details-marker { display: none; }
+  details.section > summary::after { content: "▾"; font-size: 14px; transition: transform .2s; }
+  details.section:not([open]) > summary::after { transform: rotate(-90deg); }
+  details.section > summary .count { font-weight: 500; letter-spacing: 0; text-transform: none; margin-left: 8px; opacity: .8; }
+  .section-body { padding: 0 18px 16px; }
+
+  /* Mercados */
+  .hint { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+  .tile { min-width: 0; font: inherit; text-align: left; color: inherit; background: var(--surface-2); border: 1px solid var(--line);
+          border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .tile:hover { border-color: #3a4150; }
+  .tile[aria-pressed="true"] { border-color: var(--series); background: #18243a; }
+  .tile .name { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+  .tile .note { font-size: 11px; }
+  .tile .value { font-size: 18px; font-weight: 650; color: var(--strong); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .tile .row { display: flex; justify-content: space-between; align-items: end; gap: 10px; }
+  .tile .chg { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tile svg { display: block; flex: none; }
+  .tile .chg { white-space: nowrap; }
+  html, body { overflow-x: hidden; }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); } .neutral { color: var(--neutral); }
+
+  .chart-panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 10px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .chart-head .t { font-weight: 650; color: var(--strong); }
+  .chart-head .readout { font-variant-numeric: tabular-nums; color: var(--text); font-size: 14px; }
+  .chart-head .readout .d { color: var(--muted); margin-right: 6px; }
+  .chart-svg { width: 100%; height: 220px; display: block; margin-top: 8px; touch-action: pan-y; }
+  .chart-svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .chart-tools { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .linkbtn { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; cursor: pointer; padding: 4px 0; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  table.data th, table.data td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+  table.data th { color: var(--muted); font-weight: 600; }
+
+  /* Agenda */
+  .agenda { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .agenda td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .agenda tr:last-child td { border-bottom: 0; }
+  .agenda .time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .agenda .high { color: var(--strong); font-weight: 650; }
+  .agenda .meta { color: var(--muted); font-size: 12px; }
+
+  /* Noticias */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 10px; }
+  .chip { font-size: 11px; font-weight: 700; color: var(--accent); background: #17263d; border-radius: 999px; padding: 3px 10px; }
+  article.card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 0 0 10px; }
+  article.card h3 { margin: 0; font-size: 17px; line-height: 1.35; color: var(--strong); }
+  article.card p { margin: 6px 0 0; }
+  article.card .why { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--accent); }
+  article.card .why b { color: var(--accent); }
+  .src { margin-top: 8px; font-size: 13px; }
+  .src .also { color: var(--muted); }
+  ul.heads { list-style: none; margin: 0; padding: 0; }
+  ul.heads li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  ul.heads li:last-child { border-bottom: 0; }
+  .concept { background: linear-gradient(135deg, #1b2a44, var(--surface-2)); border: 1px solid #23395c; border-radius: 10px; padding: 14px 16px; }
+  .concept h3 { margin: 0 0 4px; color: var(--strong); font-size: 17px; }
+
+  footer { margin-top: 30px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 420px) { h1 { font-size: 26px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile .value { font-size: 16px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">martes, 15 de diciembre · ≈5 min de lectura</div>
+    <h1>Briefing matinal</h1>
+  </header>
+  <section class="tldr" aria-label="En 30 segundos">
+    <h2>En 30 segundos</h2>
+    <ul><li>La Eurocámara avala a Pablo Hernández de Cos como presidente del BCE; los líderes de la UE lo formalizarán este miércoles.</li><li>El IPC español baja al 4% en noviembre por las gasolinas, pero suma cuatro meses con una tasa igual o superior al 4%.</li><li>Nvidia pausa el envío de varios chips de IA a China, aunque la normativa estadounidense técnicamente le permite venderlos.</li></ul>
+  </section>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-economia" aria-controls="panel-economia" aria-selected="true" data-tab="economia">Economía e inversión</button>
+    <button role="tab" id="tab-ia" aria-controls="panel-ia" aria-selected="false" data-tab="ia">Tendencias IA</button>
+  </nav>
+  <main class="panel" id="panel-economia" role="tabpanel" aria-labelledby="tab-economia">
+    <details class="section" open data-key="economia/markets">
+      <summary>Mercados</summary>
+      <div class="section-body">
+        <div class="hint">Pulsa un activo para ver su gráfico de 1 mes</div>
+        <div class="grid">
+    <button class="tile" type="button" data-q="ibex-35" aria-pressed="false">
+      <div class="name"><span>IBEX 35</span></div>
+      <div class="value">18.878,30</div>
+      <div class="row"><span class="chg down">▼ -0,74 %</span><svg class="spark down" data-spark="ibex-35" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="euro-stoxx-50" aria-pressed="false">
+      <div class="name"><span>Euro Stoxx 50</span></div>
+      <div class="value">6.008,30</div>
+      <div class="row"><span class="chg down">▼ -1,10 %</span><svg class="spark down" data-spark="euro-stoxx-50" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="dax" aria-pressed="false">
+      <div class="name"><span>DAX</span></div>
+      <div class="value">25.141,77</div>
+      <div class="row"><span class="chg down">▼ -0,85 %</span><svg class="spark down" data-spark="dax" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="cac-40" aria-pressed="false">
+      <div class="name"><span>CAC 40</span></div>
+      <div class="value">8.124,02</div>
+      <div class="row"><span class="chg down">▼ -1,12 %</span><svg class="spark down" data-spark="cac-40" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="s-p-500" aria-pressed="false">
+      <div class="name"><span>S&amp;P 500</span></div>
+      <div class="value">6.930,71</div>
+      <div class="row"><span class="chg down">▼ -0,77 %</span><svg class="spark down" data-spark="s-p-500" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="nasdaq" aria-pressed="false">
+      <div class="name"><span>Nasdaq</span></div>
+      <div class="value">23.253,67</div>
+      <div class="row"><span class="chg down">▼ -0,24 %</span><svg class="spark down" data-spark="nasdaq" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="eur-usd" aria-pressed="false">
+      <div class="name"><span>EUR/USD</span></div>
+      <div class="value">1,0778</div>
+      <div class="row"><span class="chg down">▼ -0,06 %</span><svg class="spark down" data-spark="eur-usd" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="brent" aria-pressed="false">
+      <div class="name"><span>Brent</span></div>
+      <div class="value">$81,72</div>
+      <div class="row"><span class="chg down">▼ -3,61 %</span><svg class="spark down" data-spark="brent" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="gas-ttf" aria-pressed="false">
+      <div class="name"><span>Gas TTF</span></div>
+      <div class="value">71,03 €/MWh</div>
+      <div class="row"><span class="chg up">▲ +0,90 %</span><svg class="spark up" data-spark="gas-ttf" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="oro" aria-pressed="false">
+      <div class="name"><span>Oro</span></div>
+      <div class="value">$3.737,60</div>
+      <div class="row"><span class="chg up">▲ +1,30 %</span><svg class="spark up" data-spark="oro" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="bitcoin" aria-pressed="false">
+      <div class="name"><span>Bitcoin</span></div>
+      <div class="value">$45.310</div>
+      <div class="row"><span class="chg down">▼ -0,85 %</span><svg class="spark down" data-spark="bitcoin" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="ethereum" aria-pressed="false">
+      <div class="name"><span>Ethereum</span></div>
+      <div class="value">$1.402</div>
+      <div class="row"><span class="chg up">▲ +1,31 %</span><svg class="spark up" data-spark="ethereum" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+  </div><div style="height:8px"></div><div class="grid">
+    <button class="tile" type="button" data-q="bono-10y-españa" aria-pressed="false">
+      <div class="name"><span>Bono 10Y España</span><span class="note">11/12</span></div>
+      <div class="value">3,69 %</div>
+      <div class="row"><span class="chg neutral">▼ -2 pb</span><svg class="spark neutral" data-spark="bono-10y-españa" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="bund-10y-alemania" aria-pressed="false">
+      <div class="name"><span>Bund 10Y Alemania</span><span class="note">11/12</span></div>
+      <div class="value">3,16 %</div>
+      <div class="row"><span class="chg flat"> +0 pb</span><svg class="spark flat" data-spark="bund-10y-alemania" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="prima-de-riesgo" aria-pressed="false">
+      <div class="name"><span>Prima de riesgo</span><span class="note">11/12</span></div>
+      <div class="value">55 pb</div>
+      <div class="row"><span class="chg flat"> +0 pb</span><svg class="spark flat" data-spark="prima-de-riesgo" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+    <button class="tile" type="button" data-q="euríbor-12m" aria-pressed="false">
+      <div class="name"><span>Euríbor 12M</span><span class="note">nov 2026</span></div>
+      <div class="value">3,314 %</div>
+      <div class="row"><span class="chg neutral">▲ +8 pb</span><svg class="spark neutral" data-spark="euríbor-12m" width="52" height="20" aria-hidden="true"></svg></div>
+    </button>
+  </div>
+        <div class="chart-panel" id="chart-economia" hidden>
+          <div class="chart-head"><span class="t"></span><span class="readout"></span></div>
+          <svg class="chart-svg" role="img"></svg>
+          <div class="chart-tools"><button type="button" class="linkbtn toggle-table">Ver datos</button></div>
+          <div class="table-wrap" hidden></div>
+        </div>
+      </div>
+    </details>
+    <details class="section" open data-key="economia/agenda">
+      <summary>Agenda de hoy<span class="count">2</span></summary>
+      <div class="section-body">
+        <table class="agenda">
+          <tr><td class="time">14:30</td><td>🇺🇸</td>
+            <td><span class="high">IPP subyacente (m/m)</span><div class="meta">Previsión 0.2% · Anterior 0.3%</div></td></tr>
+          <tr><td class="time">14:30</td><td>🇺🇸</td>
+            <td><span class="high">IPP (m/m)</span><div class="meta">Previsión -0.1% · Anterior 0.3%</div></td></tr>
+        </table>
+      </div>
+    </details>
+    <details class="section" open data-key="economia/noticias">
+      <summary>Noticias clave<span class="count">5</span></summary>
+      <div class="section-body"><div class="chips"><span class="chip">España</span></div>
+  <article class="card">
+    <h3>El Ibex 35 cae un 0,74% y pierde los 19.000 puntos</h3><p>El selectivo ha cerrado en 18.878 puntos, con la banca liderando las pérdidas tras conocerse el ciberataque de noviembre, que expuso datos de medio millón de tarjetas. El crudo cotiza en 82 dólares.</p><p class="why"><b>Por qué importa:</b> Muestra cómo un riesgo cibernético en la banca puede pesar sobre todo el índice español.</p>
+    <div class="src"><a href="https://www.europapress.es/economia/bolsa-00348/noticia-ibex-35-cae-074-pierde-19000-puntos-lastrado-banca-crudo-82-dolares-20261215180933.html" target="_blank" rel="noopener">Europa Press Economía ↗</a></div>
+  </article>
+  <article class="card">
+    <h3>El IPC español baja al 4% en noviembre por las gasolinas</h3><p>La inflación se modera una décima más de lo esperado. Aun así, suma cuatro meses consecutivos con una tasa igual o superior al 4%.</p><p class="why"><b>Por qué importa:</b> Una inflación persistente limita el margen de bajada de tipos y afecta al poder adquisitivo.</p>
+    <div class="src"><a href="https://www.expansion.com/economia/2026/12/15/ipc-modera-decima-esperado-noviembre-4-gasolinas.html" target="_blank" rel="noopener">Expansión economía ↗</a><span class="also"> · También en Europa Press Economía</span></div>
+  </article><div class="chips"><span class="chip">Europa</span></div>
+  <article class="card">
+    <h3>La Eurocámara avala a Hernández de Cos como presidente del BCE</h3><p>El pleno del Parlamento Europeo ha dado su visto bueno a Pablo Hernández de Cos como relevo de Christine Lagarde. Los jefes de Estado y de Gobierno de la UE adoptarán formalmente el nombramiento este miércoles.</p><p class="why"><b>Por qué importa:</b> Define quién dirigirá la política monetaria de la eurozona y marcará la comunicación con los mercados.</p>
+    <div class="src"><a href="https://www.europapress.es/economia/noticia-eurocamara-da-visto-bueno-eleccion-cos-relevo-lagarde-frente-bce-20261215134023.html" target="_blank" rel="noopener">Europa Press Economía ↗</a></div>
+  </article><div class="chips"><span class="chip">Global</span></div>
+  <article class="card">
+    <h3>Williams (Fed) ve necesarias más subidas de tipos</h3><p>El presidente de la Fed de Nueva York confía en que la inflación seguirá bajando, pero cree que el banco central debe seguir subiendo tipos. Cita el impacto de la IA.</p><p class="why"><b>Por qué importa:</b> Tipos más altos en EEUU condicionan la renta variable y los bonos a nivel mundial.</p>
+    <div class="src"><a href="https://www.cnbc.com/2026/12/15/rate-hikes-ai-new-york-fed-williams.html" target="_blank" rel="noopener">CNBC ↗</a></div>
+  </article>
+  <article class="card">
+    <h3>Oracle se dispara un 10% tras sus resultados</h3><p>Los analistas valoran el impulso de beneficios, aunque la compañía está muy endeudada y su flujo de caja libre sigue en negativo. La facturación de su negocio en la nube creció un 80%.</p><p class="why"><b>Por qué importa:</b> Sus cuentas sirven de termómetro para el sector de la IA, que lastra a la bolsa estadounidense.</p>
+    <div class="src"><a href="https://www.cnbc.com/2026/12/15/oracle-stock-earnings.html" target="_blank" rel="noopener">CNBC ↗</a></div>
+  </article>
+      </div>
+    </details>
+    <details class="section" open data-key="economia/titulares">
+      <summary>Titulares rápidos<span class="count">4</span></summary>
+      <div class="section-body">
+        <ul class="heads"><li>Santander prevé ganar 15.000 millones este año y 20.000 millones en 2028<div class="src"><a href="https://www.europapress.es/economia/finanzas-00340/noticia-santander-recalca-ganara-15000-millones-ano-20000-millones-2028-20261215165847.html" target="_blank" rel="noopener">Europa Press Economía ↗</a></div></li><li>Natixis descarta subidas de tipos del BCE en marzo y durante todo 2027<div class="src"><a href="https://cincodias.elpais.com/mercados-financieros/2026-12-15/natixis-cree-imposible-que-el-bce-suba-tipos-en-marzo-y-no-preve-alzas-en-todo-2027.html" target="_blank" rel="noopener">Cinco Días ↗</a></div></li><li>La banca de EEUU se hunde un 22% desde su máximo de agosto<div class="src"><a href="https://www.ft.com/content/9aa76620-9cfd-4af2-bebd-14f9ebaa8c3e?syn-25a6b1a6=1" target="_blank" rel="noopener">Financial Times ↗</a></div></li><li>La deuda pública española baja al 100,3% del PIB en el tercer trimestre<div class="src"><a href="https://elpais.com/economia/2026-12-15/la-deuda-publica-baja-al-1003-del-pib-en-el-tercer-trimestre-casi-tres-puntos-menos-que-hace-un-ano.html" target="_blank" rel="noopener">El País Economía ↗</a></div></li></ul>
+      </div>
+    </details>
+    <details class="section" open data-key="economia/concepto">
+      <summary>Concepto del día<span class="count">1</span></summary>
+      <div class="section-body">
+  <div class="concept"><h3>Inflación subyacente</h3>Es la variación de precios que excluye los componentes más volátiles, como alimentos y energía. Sirve para ver la tendencia de fondo de la inflación y los bancos centrales la vigilan de cerca.<div class="src"><a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html" target="_blank" rel="noopener">CNBC Economy ↗</a></div></div>
+      </div>
+    </details>
+  </main>
+  <main class="panel" id="panel-ia" role="tabpanel" aria-labelledby="tab-ia" hidden>
+    <details class="section" open data-key="ia/negocio">
+      <summary>Negocio: lanzamientos, financiación y producto<span class="count">3</span></summary>
+      <div class="section-body">
+  <article class="card">
+    <h3>Nvidia frena envíos de chips de IA a China</h3><p>Nvidia pausa el envío de varios chips de IA a China. Lo hace aunque la normativa estadounidense de control de exportaciones le permite venderlos técnicamente.</p><p class="why"><b>Por qué importa:</b> Muestra que la oferta de chips a China depende también de decisiones de las empresas, no solo de las leyes.</p>
+    <div class="src"><a href="https://techcrunch.com/2026/12/15/nvidia-reportedly-pauses-ai-chip-shipments-to-china/" target="_blank" rel="noopener">TechCrunch AI ↗</a></div>
+  </article>
+  <article class="card">
+    <h3>Oracle asegura financiación completa de su expansión en IA hasta 2030</h3><p>Oracle responde a los escépticos de la IA diciendo que tiene su despliegue totalmente financiado hasta 2030. Sus obligaciones de rendimiento pendientes reflejan la brecha entre inversión en capital e ingresos.</p><p class="why"><b>Por qué importa:</b> Indica hasta dónde llega la apuesta por infraestructura de IA y el riesgo de que los ingresos tarden en alcanzarla.</p>
+    <div class="src"><a href="https://techcrunch.com/2026/12/14/oracle-thumbs-its-nose-at-ai-bears-says-its-fully-funded-through-2030-for-its-ai-build-out/" target="_blank" rel="noopener">TechCrunch AI ↗</a></div>
+  </article>
+  <article class="card">
+    <h3>Freebuff capta 15 millones apostando por publicidad en IA gratuita</h3><p>La startup, respaldada por Y Combinator, afirma tener un millón de usuarios y unos ingresos anuales recurrentes de 7,5 millones de dólares. Su modelo financia herramientas de IA gratuitas con anuncios.</p><p class="why"><b>Por qué importa:</b> Pone a prueba si la publicidad puede sostener el coste de la IA para el usuario final.</p>
+    <div class="src"><a href="https://techcrunch.com/2026/12/15/freebuff-raises-15m-as-it-bets-ads-can-pay-for-free-ai-tools/" target="_blank" rel="noopener">TechCrunch AI ↗</a></div>
+  </article>
+      </div>
+    </details>
+    <details class="section" open data-key="ia/tecnico">
+      <summary>Técnico: papers y repos destacados<span class="count">3</span></summary>
+      <div class="section-body">
+  <article class="card">
+    <h3>NexTron entrena modelos grandes usando la RAM del servidor</h3><p>Este motor de entrenamiento no depende de la memoria de la GPU: guarda el estado del modelo en la RAM del equipo y deja en la GPU solo lo que se está calculando. Permite entrenar modelos mayores y es útil para equipos que se topan con el límite de memoria de sus GPU.</p>
+    <div class="src"><a href="https://huggingface.co/papers/2612.20313" target="_blank" rel="noopener">Hugging Face Papers ↗</a></div>
+  </article>
+  <article class="card">
+    <h3>Lento 1.0 acerca los agentes de robots al tiempo real</h3><p>Los agentes que controlan robots con modelos propietarios grandes son demasiado lentos por las APIs remotas y el código verboso. El trabajo estudia la capa entre el modelo y el hardware para acelerarlos. Interesa a quien trabaja en robótica con modelos de visión y lenguaje.</p>
+    <div class="src"><a href="https://huggingface.co/papers/2612.18627" target="_blank" rel="noopener">Hugging Face Papers ↗</a></div>
+  </article>
+  <article class="card">
+    <h3>CAMEL, un marco modular para escalar sistemas multiagente</h3><p>Es un marco para investigar cómo escalan los agentes, ampliando agentes, entornos y evolución. Se ha validado en más de 30 pruebas y su repositorio tiene más de 18.000 estrellas. Sirve a quien quiera construir o estudiar sistemas con varios agentes.</p>
+    <div class="src"><a href="https://huggingface.co/papers/2612.18082" target="_blank" rel="noopener">Hugging Face Papers ↗</a></div>
+  </article>
+      </div>
+    </details>
+    <details class="section" open data-key="ia/herramienta">
+      <summary>Herramienta del día<span class="count">1</span></summary>
+      <div class="section-body">
+  <article class="card">
+    <h3>Claude Widgets: widgets personalizados para tu móvil</h3><p>Le pides a Claude un widget para la pantalla de inicio y lo genera a partir de tu descripción. Merece la pena probarlo si quieres paneles a medida sin programar.</p>
+    <div class="src"><a href="https://www.producthunt.com/products/claude" target="_blank" rel="noopener">Product Hunt ↗</a></div>
+  </article>
+      </div>
+    </details>
+    <details class="section" open data-key="ia/concepto">
+      <summary>Concepto IA explicado<span class="count">1</span></summary>
+      <div class="section-body">
+  <div class="concept"><h3>Inferencia</h3>Es el momento en que un modelo de IA ya entrenado responde a una consulta. Consume capacidad y energía de los centros de datos cada vez que alguien lo usa.<div class="src"><a href="https://techcrunch.com/2026/12/15/neuralwatt-says-it-can-double-inference-capacity-without-new-power-plants-heres-how/" target="_blank" rel="noopener">TechCrunch AI ↗</a></div></div>
+      </div>
+    </details>
+    <details class="section" open data-key="ia/radar">
+      <summary>Radar regulatorio<span class="count">1</span></summary>
+      <div class="section-body">
+        <ul class="heads"><li>El regulador británico obliga a WhatsApp a admitir agentes de IA rivales<div class="src"><a href="https://techcrunch.com/2026/12/15/uks-cma-orders-whatsapp-to-allow-other-ai-agents-after-it-blocked-instinct/" target="_blank" rel="noopener">TechCrunch AI ↗</a></div></li></ul>
+      </div>
+    </details>
+    <details class="section" open data-key="ia/lectura">
+      <summary>Lectura recomendada<span class="count">1</span></summary>
+      <div class="section-body">
+  <article class="card">
+    <h3>Últimos modelos abiertos y la incertidumbre regulatoria</h3><p>Repasa los lanzamientos recientes de modelos abiertos, como DeepSeek, Qwen 4, Kimi K3.1 Pro y otros. Sirve para seguir el mapa de modelos abiertos en un contexto de incertidumbre regulatoria.</p>
+    <div class="src"><a href="https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek" target="_blank" rel="noopener">Interconnects ↗</a></div>
+  </article>
+      </div>
+    </details>
+  </main>
+
+  <footer>Generado automáticamente a partir de las fuentes enlazadas. · <a href="archivo.html">Archivo</a></footer>
+</div>
+
+<script type="application/json" id="quotes-data">[{"arrow": "\u25bc", "change": "-0,74 %", "decimals": 2, "history": [["2026-11-16", 19946.599609], ["2026-11-17", 19625.300781], ["2026-11-18", 19373.300781], ["2026-11-19", 19186.199219], ["2026-11-20", 18873.099609], ["2026-11-23", 19181.099609], ["2026-11-24", 19015.800781], ["2026-11-25", 18635.800781], ["2026-11-26", 19057.900391], ["2026-11-27", 19386.599609], ["2026-11-30", 19394.099609], ["2026-12-01", 19469.300781], ["2026-12-02", 19647.099609], ["2026-12-03", 19590.0], ["2026-12-04", 19466.300781], ["2026-12-07", 19498.400391], ["2026-12-08", 19399.800781], ["2026-12-09", 19467.199219], ["2026-12-10", 19242.699219], ["2026-12-11", 19042.400391], ["2026-12-14", 19018.400391], ["2026-12-15", 18878.300781]], "id": "ibex-35", "kind": "pct", "monthly": false, "name": "IBEX 35", "note": "", "spark": "\u2588\u2585\u2583\u2583\u2581", "tone": "down", "unit": "", "value": "18.878,30"}, {"arrow": "\u25bc", "change": "-1,10 %", "decimals": 2, "history": [["2026-11-16", 6348.350098], ["2026-11-17", 6212.109863], ["2026-11-18", 6154.390137], ["2026-11-19", 6113.859863], ["2026-11-20", 5941.950195], ["2026-11-23", 6074.470215], ["2026-11-24", 6003.759766], ["2026-11-25", 5894.459961], ["2026-11-26", 6014.740234], ["2026-11-27", 6089.200195], ["2026-11-30", 6092.089844], ["2026-12-01", 6137.359863], ["2026-12-02", 6210.589844], ["2026-12-03", 6221.009766], ["2026-12-04", 6201.540039], ["2026-12-07", 6188.390137], ["2026-12-08", 6173.870117], ["2026-12-09", 6210.299805], ["2026-12-10", 6120.959961], ["2026-12-11", 6075.430176], ["2026-12-14", 6075.149902], ["2026-12-15", 6008.299805]], "id": "euro-stoxx-50", "kind": "pct", "monthly": false, "name": "Euro Stoxx 50", "note": "", "spark": "\u2588\u2585\u2583\u2583\u2581", "tone": "down", "unit": "", "value": "6.008,30"}, {"arrow": "\u25bc", "change": "-0,85 %", "decimals": 2, "history": [["2026-11-16", 26598.640625], ["2026-11-17", 26045.369141], ["2026-11-18", 25736.240234], ["2026-11-19", 25463.810547], ["2026-11-20", 24802.779297], ["2026-11-23", 25337.269531], ["2026-11-24", 25017.810547], ["2026-11-25", 24702.130859], ["2026-11-26", 25215.519531], ["2026-11-27", 25441.240234], ["2026-11-30", 25373.679688], ["2026-12-01", 25558.800781], ["2026-12-02", 25801.240234], ["2026-12-03", 25812.679688], ["2026-12-04", 25917.050781], ["2026-12-07", 25799.359375], ["2026-12-08", 25758.990234], ["2026-12-09", 25975.259766], ["2026-12-10", 25605.050781], ["2026-12-11", 25315.599609], ["2026-12-14", 25358.320312], ["2026-12-15", 25141.769531]], "id": "dax", "kind": "pct", "monthly": false, "name": "DAX", "note": "", "spark": "\u2588\u2585\u2582\u2583\u2581", "tone": "down", "unit": "", "value": "25.141,77"}, {"arrow": "\u25bc", "change": "-1,12 %", "decimals": 2, "history": [["2026-11-16", 8352.0], ["2026-11-17", 8216.780273], ["2026-11-18", 8146.830078], ["2026-11-19", 8080.740234], ["2026-11-20", 7927.75], ["2026-11-23", 8044.839844], ["2026-11-24", 8040.490234], ["2026-11-25", 7980.569824], ["2026-11-26", 8108.740234], ["2026-11-27", 8156.089844], ["2026-11-30", 8150.109863], ["2026-12-01", 8217.69043], ["2026-12-02", 8359.089844], ["2026-12-03", 8365.589844], ["2026-12-04", 8347.400391], ["2026-12-07", 8346.75], ["2026-12-08", 8310.459961], ["2026-12-09", 8375.780273], ["2026-12-10", 8260.80957], ["2026-12-11", 8230.290039], ["2026-12-14", 8216.080078], ["2026-12-15", 8124.02002]], "id": "cac-40", "kind": "pct", "monthly": false, "name": "CAC 40", "note": "", "spark": "\u2588\u2585\u2584\u2584\u2581", "tone": "down", "unit": "", "value": "8.124,02"}, {"arrow": "\u25bc", "change": "-0,77 %", "decimals": 2, "history": [["2026-11-16", 7416.589844], ["2026-11-17", 7340.529785], ["2026-11-18", 7323.629883], ["2026-11-19", 7175.830078], ["2026-11-20", 6910.390137], ["2026-11-23", 7237.169922], ["2026-11-24", 7201.089844], ["2026-11-25", 7182.779785], ["2026-11-27", 7297.490234], ["2026-11-30", 7344.72998], ["2026-12-01", 7404.200195], ["2026-12-02", 7401.259766], ["2026-12-03", 7405.97998], ["2026-12-04", 7297.069824], ["2026-12-07", 7222.540039], ["2026-12-08", 7257.080078], ["2026-12-09", 7258.069824], ["2026-12-10", 7046.569824], ["2026-12-11", 7066.169922], ["2026-12-14", 6984.580078], ["2026-12-15", 6930.709961]], "id": "s-p-500", "kind": "pct", "monthly": false, "name": "S\u0026P 500", "note": "", "spark": "\u2588\u2583\u2584\u2582\u2581", "tone": "down", "unit": "", "value": "6.930,71"}, {"arrow": "\u25bc", "change": "-0,24 %", "decimals": 2, "history": [["2026-11-16", 24509.759766], ["2026-11-17", 24328.380859], ["2026-11-18", 24429.880859], ["2026-11-19", 23879.199219], ["2026-11-20", 22617.730469], ["2026-11-23", 24089.560547], ["2026-11-24", 23733.539062], ["2026-11-25", 23585.800781], ["2026-11-27", 24129.5], ["2026-11-30", 24479.210938], ["2026-12-01", 24800.050781], ["2026-12-02", 24689.009766], ["2026-12-03", 24773.019531], ["2026-12-04", 24186.779297], ["2026-12-07", 23826.039062], ["2026-12-08", 24026.109375], ["2026-12-09", 24063.380859], ["2026-12-10", 23334.339844], ["2026-12-11", 23587.960938], ["2026-12-14", 23308.75], ["2026-12-15", 23253.667969]], "id": "nasdaq", "kind": "pct", "monthly": false, "name": "Nasdaq", "note": "", "spark": "\u2588\u2582\u2584\u2581\u2581", "tone": "down", "unit": "", "value": "23.253,67"}, {"arrow": "\u25bc", "change": "-0,06 %", "decimals": 4, "history": [["2026-11-16", 1.102487], ["2026-11-17", 1.09982], ["2026-11-18", 1.099288], ["2026-11-19", 1.097201], ["2026-11-20", 1.096972], ["2026-11-23", 1.097153], ["2026-11-24", 1.09081], ["2026-11-25", 1.096227], ["2026-11-26", 1.097008], ["2026-11-27", 1.097213], ["2026-11-30", 1.093326], ["2026-12-01", 1.088293], ["2026-12-02", 1.085847], ["2026-12-03", 1.08441], ["2026-12-04", 1.081315], ["2026-12-07", 1.082157], ["2026-12-08", 1.087146], ["2026-12-09", 1.086602], ["2026-12-10", 1.089206], ["2026-12-11", 1.076195], ["2026-12-14", 1.078493], ["2026-12-15", 1.077819]], "id": "eur-usd", "kind": "pct", "monthly": false, "name": "EUR/USD", "note": "", "spark": "\u2587\u2588\u2581\u2582\u2582", "tone": "down", "unit": "", "value": "1,0778"}, {"arrow": "\u25bc", "change": "-3,61 %", "decimals": 2, "history": [["2026-11-16", 92.440002], ["2026-11-17", 93.139999], ["2026-11-18", 91.949997], ["2026-11-19", 91.980003], ["2026-11-20", 92.57], ["2026-11-23", 89.370003], ["2026-11-24", 91.400002], ["2026-11-25", 94.610001], ["2026-11-27", 95.440002], ["2026-11-30", 95.660004], ["2026-12-01", 94.790001], ["2026-12-02", 95.330002], ["2026-12-03", 92.940002], ["2026-12-04", 91.629997], ["2026-12-07", 89.889999], ["2026-12-08", 90.75], ["2026-12-09", 89.699997], ["2026-12-10", 90.18], ["2026-12-11", 84.769997], ["2026-12-14", 84.779999], ["2026-12-15", 81.720001]], "id": "brent", "kind": "pct", "monthly": false, "name": "Brent", "note": "", "spark": "\u2588\u2588\u2584\u2584\u2581", "tone": "down", "unit": "$", "value": "$81,72"}, {"arrow": "\u25b2", "change": "+0,90 %", "decimals": 2, "history": [["2026-11-16", 84.749001], ["2026-11-17", 85.400002], ["2026-11-18", 80.848], ["2026-11-19", 84.456001], ["2026-11-20", 88.450996], ["2026-11-23", 89.736], ["2026-11-24", 91.668999], ["2026-11-25", 87.303001], ["2026-11-27", 83.195999], ["2026-11-30", 85.831001], ["2026-12-01", 83.737], ["2026-12-02", 87.528999], ["2026-12-03", 81.449997], ["2026-12-04", 80.203003], ["2026-12-07", 74.510002], ["2026-12-08", 79.440002], ["2026-12-09", 75.954002], ["2026-12-10", 78.140999], ["2026-12-11", 74.666], ["2026-12-14", 70.393997], ["2026-12-15", 71.029999]], "id": "gas-ttf", "kind": "pct", "monthly": false, "name": "Gas TTF", "note": "", "spark": "\u2586\u2588\u2585\u2581\u2582", "tone": "up", "unit": "\u20ac/MWh", "value": "71,03 \u20ac/MWh"}, {"arrow": "\u25b2", "change": "+1,30 %", "decimals": 2, "history": [["2026-11-16", 3853.0], ["2026-11-17", 3864.199951], ["2026-11-18", 3741.899902], ["2026-11-19", 3685.5], ["2026-11-20", 3515.399902], ["2026-11-23", 3651.399902], ["2026-11-24", 3561.899902], ["2026-11-25", 3535.800049], ["2026-11-27", 3639.600098], ["2026-11-30", 3665.800049], ["2026-12-01", 3627.699951], ["2026-12-02", 3679.5], ["2026-12-03", 3770.899902], ["2026-12-04", 3783.300049], ["2026-12-07", 3784.800049], ["2026-12-08", 3797.100098], ["2026-12-09", 3801.800049], ["2026-12-10", 3745.800049], ["2026-12-11", 3743.699951], ["2026-12-14", 3689.600098], ["2026-12-15", 3737.600098]], "id": "oro", "kind": "pct", "monthly": false, "name": "Oro", "note": "", "spark": "\u2588\u2585\u2584\u2581\u2584", "tone": "up", "unit": "$", "value": "$3.737,60"}, {"arrow": "\u25bc", "change": "-0,85 %", "decimals": 0, "history": [["2026-11-15", 65305.0625], ["2026-11-16", 64855.84375], ["2026-11-17", 64893.945312], ["2026-11-18", 62987.265625], ["2026-11-19", 61901.820312], ["2026-11-20", 58798.980469], ["2026-11-21", 60094.089844], ["2026-11-22", 61161.910156], ["2026-11-23", 61210.984375], ["2026-11-24", 59747.765625], ["2026-11-25", 60378.199219], ["2026-11-26", 60494.710938], ["2026-11-27", 59866.371094], ["2026-11-28", 59321.421875], ["2026-11-29", 59959.484375], ["2026-11-30", 59535.660156], ["2026-12-01", 59621.582031], ["2026-12-02", 58867.992188], ["2026-12-03", 52760.890625], ["2026-12-04", 45358.289062], ["2026-12-05", 43018.335938], ["2026-12-06", 46408.949219], ["2026-12-07", 47403.433594], ["2026-12-08", 47297.519531], ["2026-12-09", 50420.128906], ["2026-12-10", 46876.628906], ["2026-12-11", 46930.445312], ["2026-12-12", 47602.0625], ["2026-12-13", 47585.773438], ["2026-12-14", 45696.640625], ["2026-12-15", 45309.980469]], "id": "bitcoin", "kind": "pct", "monthly": false, "name": "Bitcoin", "note": "", "spark": "\u2586\u2588\u2588\u2582\u2581", "tone": "down", "unit": "$", "value": "$45.310"}, {"arrow": "\u25b2", "change": "+1,31 %", "decimals": 0, "history": [["2026-11-15", 1835.495239], ["2026-11-16", 1819.275879], ["2026-11-17", 1822.961304], ["2026-11-18", 1774.749146], ["2026-11-19", 1755.189819], ["2026-11-20", 1619.432129], ["2026-11-21", 1682.20459], ["2026-11-22", 1721.075684], ["2026-11-23", 1708.851318], ["2026-11-24", 1677.694824], ["2026-11-25", 1690.769043], ["2026-11-26", 1687.741821], ["2026-11-27", 1661.083252], ["2026-11-28", 1645.990967], ["2026-11-29", 1654.652466], ["2026-11-30", 1663.074585], ["2026-12-01", 1661.653076], ["2026-12-02", 1645.016357], ["2026-12-03", 1610.954956], ["2026-12-04", 1412.350342], ["2026-12-05", 1327.885864], ["2026-12-06", 1431.272339], ["2026-12-07", 1442.100098], ["2026-12-08", 1428.831421], ["2026-12-09", 1509.607178], ["2026-12-10", 1448.061646], ["2026-12-11", 1448.627319], ["2026-12-12", 1457.706421], ["2026-12-13", 1469.527588], ["2026-12-14", 1383.436768], ["2026-12-15", 1401.5]], "id": "ethereum", "kind": "pct", "monthly": false, "name": "Ethereum", "note": "", "spark": "\u2586\u2587\u2588\u2581\u2582", "tone": "up", "unit": "$", "value": "$1.402"}, {"arrow": "\u25bc", "change": "-2 pb", "decimals": 2, "history": [["2026-11-11", 3.855], ["2026-11-12", 3.868], ["2026-11-13", 3.895], ["2026-11-16", 3.908], ["2026-11-17", 3.946], ["2026-11-18", 3.944], ["2026-11-19", 3.949], ["2026-11-20", 3.951], ["2026-11-23", 3.909], ["2026-11-24", 3.866], ["2026-11-25", 3.846], ["2026-11-26", 3.854], ["2026-11-27", 3.855], ["2026-11-30", 3.829], ["2026-12-01", 3.83], ["2026-12-02", 3.866], ["2026-12-03", 3.818], ["2026-12-04", 3.803], ["2026-12-07", 3.759], ["2026-12-08", 3.747], ["2026-12-09", 3.721], ["2026-12-10", 3.712], ["2026-12-11", 3.693]], "id": "bono-10y-espa\u00f1a", "kind": "bp", "monthly": false, "name": "Bono 10Y Espa\u00f1a", "note": "11/12", "spark": "\u2588\u2587\u2584\u2583\u2581", "tone": "neutral", "unit": "%", "value": "3,69 %"}, {"arrow": "", "change": "+0 pb", "decimals": 2, "history": [["2026-11-11", 3.307], ["2026-11-12", 3.311], ["2026-11-13", 3.387], ["2026-11-16", 3.386], ["2026-11-17", 3.373], ["2026-11-18", 3.397], ["2026-11-19", 3.397], ["2026-11-20", 3.307], ["2026-11-23", 3.293], ["2026-11-24", 3.275], ["2026-11-25", 3.225], ["2026-11-26", 3.263], ["2026-11-27", 3.266], ["2026-11-30", 3.252], ["2026-12-01", 3.316], ["2026-12-02", 3.313], ["2026-12-03", 3.261], ["2026-12-04", 3.255], ["2026-12-07", 3.215], ["2026-12-08", 3.201], ["2026-12-09", 3.177], ["2026-12-10", 3.163], ["2026-12-11", 3.163]], "id": "bund-10y-alemania", "kind": "bp", "monthly": false, "name": "Bund 10Y Alemania", "note": "11/12", "spark": "\u2588\u2586\u2583\u2581\u2581", "tone": "flat", "unit": "%", "value": "3,16 %"}, {"arrow": "", "change": "+0 pb", "decimals": 0, "history": [["2026-11-11", 55.8], ["2026-11-12", 56.7], ["2026-11-13", 56.1], ["2026-11-16", 56.7], ["2026-11-17", 56.6], ["2026-11-18", 57.3], ["2026-11-19", 57.2], ["2026-11-20", 60.5], ["2026-11-23", 59.7], ["2026-11-24", 58.3], ["2026-11-25", 61.6], ["2026-11-26", 60.4], ["2026-11-27", 57.7], ["2026-11-30", 53.7], ["2026-12-01", 53.2], ["2026-12-02", 51.9], ["2026-12-03", 54.2], ["2026-12-04", 53.3], ["2026-12-07", 52.2], ["2026-12-08", 52.8], ["2026-12-09", 54.2], ["2026-12-10", 54.6], ["2026-12-11", 54.6]], "id": "prima-de-riesgo", "kind": "bp", "monthly": false, "name": "Prima de riesgo", "note": "11/12", "spark": "\u2581\u2583\u2587\u2588\u2588", "tone": "flat", "unit": "pb", "value": "55 pb"}, {"arrow": "\u25b2", "change": "+8 pb", "decimals": 3, "history": [["2025-12-01", 2.267], ["2026-01-01", 2.245], ["2026-02-01", 2.221], ["2026-03-01", 2.565], ["2026-04-01", 2.747], ["2026-05-01", 2.804], ["2026-06-01", 2.798], ["2026-07-01", 2.855], ["2026-08-01", 2.954], ["2026-09-01", 3.247], ["2026-10-01", 3.239], ["2026-11-01", 3.314]], "id": "eur\u00edbor-12m", "kind": "bp", "monthly": true, "name": "Eur\u00edbor 12M", "note": "nov 2026", "spark": "\u2581\u2582\u2583\u2587\u2587\u2588", "tone": "neutral", "unit": "%", "value": "3,314 %"}]</script>
+<script>
+(() => {
+  document.documentElement.classList.add("js");
+  const LANG = "es";
+  const L = {"date": "Fecha", "hide": "Ocultar datos", "monthly": "media mensual", "show": "Ver datos", "value": "Valor"};
+  const QUOTES = Object.fromEntries(JSON.parse(document.getElementById("quotes-data").textContent).map(q => [q.id, q]));
+  const NS = "http://www.w3.org/2000/svg";
+  const locale = LANG === "es" ? "es-ES" : "en-US";
+
+  const fmt = (v, q) => {
+    const n = new Intl.NumberFormat(locale, { minimumFractionDigits: q.decimals, maximumFractionDigits: q.decimals, useGrouping: "always" }).format(v);
+    if (["%", "pb", "€/MWh"].includes(q.unit)) return `${n} ${q.unit}`;
+    return q.unit ? `${q.unit}${n}` : n;
+  };
+  const fmtDate = (iso, monthly) => new Date(iso + "T12:00:00").toLocaleDateString(locale,
+    monthly ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" });
+  const el = (name, attrs = {}) => { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+
+  // ---- Pestañas (con #hash para poder enlazar a un ámbito) ----
+  const tabs = [...document.querySelectorAll("nav.tabs button")];
+  const show = id => {
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === id)));
+    document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== `panel-${id}`);
+  };
+  tabs.forEach(t => t.addEventListener("click", () => { show(t.dataset.tab); history.replaceState(null, "", `#${t.dataset.tab}`); window.scrollTo({ top: 0 }); }));
+  if (tabs.length && location.hash && tabs.some(t => t.dataset.tab === location.hash.slice(1))) show(location.hash.slice(1));
+
+  // ---- Secciones plegables: se recuerda qué secciones has cerrado ----
+  const KEY = "briefing.closed";
+  let closed; try { closed = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { closed = new Set(); }
+  document.querySelectorAll("details.section").forEach(d => {
+    if (closed.has(d.dataset.key)) d.open = false;
+    d.addEventListener("toggle", () => {
+      d.open ? closed.delete(d.dataset.key) : closed.add(d.dataset.key);
+      try { localStorage.setItem(KEY, JSON.stringify([...closed])); } catch {}
+    });
+  });
+
+  // ---- Minigráficos en las fichas ----
+  document.querySelectorAll("svg[data-spark]").forEach(svg => {
+    const q = QUOTES[svg.dataset.spark]; if (!q || q.history.length < 2) return;
+    const vals = q.history.slice(-10).map(h => h[1]);
+    const w = 52, h = 20, lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+    const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * (w - 2) + 1},${h - 2 - ((v - lo) / span) * (h - 4)}`).join(" ");
+    svg.append(el("polyline", { points: pts, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  });
+
+  // ---- Gráfico de 1 mes con cursor y tooltip ----
+  function drawChart(panel, q) {
+    const svg = panel.querySelector(".chart-svg");
+    const readout = panel.querySelector(".readout");
+    panel.querySelector(".t").textContent = q.name + (q.monthly ? ` · ${L.monthly}` : "");
+    svg.replaceChildren();
+    const W = svg.clientWidth || 600, H = 220, pad = { l: 6, r: 64, t: 14, b: 22 };
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("aria-label", `${q.name}: ${q.history.length} ${L.date.toLowerCase()}`);
+    const data = q.history, vals = data.map(d => d[1]);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const padY = (hi - lo || Math.abs(hi) || 1) * 0.12; lo -= padY; hi += padY;
+    const x = i => pad.l + (i / Math.max(1, data.length - 1)) * (W - pad.l - pad.r);
+    const y = v => pad.t + (1 - (v - lo) / (hi - lo)) * (H - pad.t - pad.b);
+
+    // Rejilla discreta: 3 líneas horizontales con su valor
+    for (let k = 0; k <= 2; k++) {
+      const v = lo + padY + (k / 2) * (hi - lo - 2 * padY), yy = y(v);
+      svg.append(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, stroke: "#262a33", "stroke-width": 1 }));
+      const t = el("text", { x: W - 2, y: yy + 4, "text-anchor": "end" }); t.textContent = fmt(v, q); svg.append(t);
+    }
+    // Fechas extremas
+    [[0, "start"], [data.length - 1, "end"]].forEach(([i, a]) => {
+      const t = el("text", { x: x(i), y: H - 6, "text-anchor": a }); t.textContent = fmtDate(data[i][0], q.monthly); svg.append(t);
+    });
+    // Área suave + línea de 2px
+    const path = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d[1]).toFixed(1)}`).join("");
+    const gid = `g-${q.id}`;
+    const defs = el("defs"); const grad = el("linearGradient", { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 });
+    grad.append(el("stop", { offset: "0%", "stop-color": "#338ced", "stop-opacity": .28 }), el("stop", { offset: "100%", "stop-color": "#338ced", "stop-opacity": 0 }));
+    defs.append(grad); svg.append(defs);
+    svg.append(el("path", { d: `${path}L${x(data.length - 1)},${H - pad.b}L${x(0)},${H - pad.b}Z`, fill: `url(#${gid})` }));
+    svg.append(el("path", { d: path, fill: "none", stroke: "#338ced", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+
+    // Cursor: línea vertical + punto con anillo del color de la superficie
+    const cross = el("line", { y1: pad.t, y2: H - pad.b, stroke: "#9aa3b2", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" });
+    const dot = el("circle", { r: 5, fill: "#338ced", stroke: "#1c1f26", "stroke-width": 2, visibility: "hidden" });
+    svg.append(cross, dot);
+    const setReadout = i => {
+      const [d, v] = data[i];
+      readout.innerHTML = "";
+      const sd = document.createElement("span"); sd.className = "d"; sd.textContent = fmtDate(d, q.monthly);
+      readout.append(sd, document.createTextNode(fmt(v, q)));
+    };
+    const last = data.length - 1; setReadout(last);
+    const move = ev => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) * (W / r.width);
+      const i = Math.max(0, Math.min(last, Math.round(((px - pad.l) / (W - pad.l - pad.r)) * last)));
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i));
+      dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(data[i][1]));
+      cross.setAttribute("visibility", "visible"); dot.setAttribute("visibility", "visible");
+      setReadout(i);
+    };
+    const leave = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); setReadout(last); };
+    svg.onpointermove = move; svg.onpointerdown = move; svg.onpointerleave = leave;
+
+    // Tabla de datos (accesible y para quien prefiera los números)
+    const wrap = panel.querySelector(".table-wrap");
+    wrap.innerHTML = "";
+    const table = document.createElement("table"); table.className = "data";
+    table.innerHTML = `<thead><tr><th>${L.date}</th><th>${L.value}</th></tr></thead>`;
+    const tb = document.createElement("tbody");
+    [...data].reverse().forEach(([d, v]) => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${fmtDate(d, q.monthly)}</td><td>${fmt(v, q)}</td>`; tb.append(tr); });
+    table.append(tb); wrap.append(table);
+  }
+
+  document.querySelectorAll(".chart-panel").forEach(panel => {
+    const section = panel.closest(".section-body");
+    const tilesEls = [...section.querySelectorAll(".tile")];
+    let current = null;
+    tilesEls.forEach(t => t.addEventListener("click", () => {
+      const q = QUOTES[t.dataset.q]; if (!q) return;
+      if (current === t) { t.setAttribute("aria-pressed", "false"); panel.hidden = true; current = null; return; }
+      tilesEls.forEach(o => o.setAttribute("aria-pressed", String(o === t)));
+      current = t; panel.hidden = false; drawChart(panel, q);
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }));
+    const btn = panel.querySelector(".toggle-table"), wrap = panel.querySelector(".table-wrap");
+    btn.addEventListener("click", () => { wrap.hidden = !wrap.hidden; btn.textContent = wrap.hidden ? L.show : L.hide; });
+    window.addEventListener("resize", () => { if (current) drawChart(panel, QUOTES[current.dataset.q]); });
+  });
+})();
+</script>
+</body>
+</html>
